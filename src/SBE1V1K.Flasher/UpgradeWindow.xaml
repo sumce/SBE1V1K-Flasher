@@ -1,0 +1,61 @@
+<Window x:Class="SBE1V1K.Flasher.UpgradeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenWrt 标准升级" Width="720" Height="690" MinWidth="650" MinHeight="570"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F9" FontFamily="Segoe UI, Microsoft YaHei">
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="OpenWrt 标准升级" FontSize="23" FontWeight="SemiBold"/>
+                <TextBlock Text="仅对已经安装在持久存储、并具备授权 SSH 公钥登录的 SBE1V1K 生效。不会安装 Chainloader 或原厂转刷。" Style="{StaticResource Hint}" Margin="0,5,0,14"/>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="直连设备与认证" Style="{StaticResource Section}"/>
+                        <TextBlock Text="目标：root@192.168.1.1，仅支持已核验主机密钥的连接" Margin="0,0,0,9"/>
+                        <TextBlock Text="可信 known_hosts 文件" Style="{StaticResource Hint}"/>
+                        <DockPanel Margin="0,4,0,8">
+                            <Button x:Name="ChooseHosts" Content="选择文件" DockPanel.Dock="Right" Click="Hosts_Click"/>
+                            <TextBox x:Name="HostsPath" IsReadOnly="True"/>
+                        </DockPanel>
+                        <TextBlock Text="已授权的 SSH 私钥（不会复制或上传至服务器）" Style="{StaticResource Hint}"/>
+                        <DockPanel Margin="0,4,0,12">
+                            <Button x:Name="ChooseKey" Content="选择文件" DockPanel.Dock="Right" Click="Key_Click"/>
+                            <TextBox x:Name="KeyPath" IsReadOnly="True"/>
+                        </DockPanel>
+                        <CheckBox x:Name="Direct" Content="确认网线直连我的设备，主机密钥已经通过可信渠道核验" Checked="Check_Changed" Unchecked="Check_Changed" Margin="0,0,0,10"/>
+                        <Button x:Name="Connect" Content="核验设备" Click="Connect_Click" HorizontalAlignment="Right" Style="{StaticResource Primary}" IsEnabled="False"/>
+                        <TextBlock x:Name="DeviceStatus" Text="未核验" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="配置备份和固件预检" Style="{StaticResource Section}"/>
+                        <TextBlock x:Name="ImageInfo" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Text="配置备份不等于原厂整盘备份；请妥善保存备份中的凭据。固件只上传至临时文件，不会在预检时刷写。" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                        <WrapPanel>
+                            <Button x:Name="Backup" Content="保存配置备份" Click="Backup_Click" IsEnabled="False"/>
+                            <Button x:Name="Stage" Content="上传并预检" Click="Stage_Click" IsEnabled="False"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="ActionStatus" Text="等待设备核验" Margin="0,9,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="请求标准升级" Style="{StaticResource Section}"/>
+                        <CheckBox x:Name="Confirmed" Checked="Check_Changed" Unchecked="Check_Changed">
+                            <TextBlock Text="我已备份、确认兼容性及分区布局，并确认供电稳定。请求开始后不拔电源。" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <TextBlock Text="通过后仍须用户确认。使用 OpenWrt 标准检查和升级接口，不强制刷写。设备重启后需自行验证系统。" Style="{StaticResource Hint}" Margin="0,8,0,6"/>
+                        <Button x:Name="Install" Content="提交标准升级请求" Click="Install_Click" IsEnabled="False" Style="{StaticResource Primary}" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ProgressBar x:Name="Progress" Height="6" VerticalAlignment="Center" Maximum="100"/>
+            <Button Grid.Column="1" x:Name="CancelWork" Content="取消当前检查" Click="Cancel_Click" IsEnabled="False"/>
+        </Grid>
+    </Grid>
+</Window>

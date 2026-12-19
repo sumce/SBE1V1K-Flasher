@@ -8,7 +8,7 @@
         <Border Background="White" BorderBrush="#DFE5ED" BorderThickness="0,0,0,1" Padding="24,17">
             <DockPanel>
                 <Border DockPanel.Dock="Right" Background="#E8EEF7" Padding="9,5" CornerRadius="4" VerticalAlignment="Center">
-                    <TextBlock Text="V0.2 · 恢复安装助手" FontSize="12" Foreground="#43546D"/>
+                    <TextBlock Text="V0.3 · 恢复安装助手" FontSize="12" Foreground="#43546D"/>
                 </Border>
                 <StackPanel>
                     <TextBlock Text="SBE1V1K Flasher" FontSize="24" FontWeight="SemiBold"/>
@@ -62,6 +62,8 @@
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>
                         <TextBlock Text="安装准备" Style="{StaticResource Section}"/>
+                        <Button x:Name="StandardUpgradeButton" Content="已安装 OpenWrt：标准升级" Style="{StaticResource Primary}" Click="StandardUpgrade_Click" HorizontalAlignment="Left" Margin="0,0,0,10" IsEnabled="False"/>
+                        <TextBlock Text="标准升级需认证 SSH、公钥及可信主机密钥。原厂首次引导不在此功能内。" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
                         <CheckBox x:Name="DeviceConfirmed" Content="我已核对设备型号、分区布局以及官方安装说明" Checked="Gate_Changed" Unchecked="Gate_Changed" Margin="0,0,0,7"/>
                         <TextBlock Text="支持交接至已经启动的恢复网页或 OpenWrt 管理页。本工具不安装引导环境、不自动写入分区。" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
                         <ComboBox x:Name="ManagementMode" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="ManagementMode_Changed">

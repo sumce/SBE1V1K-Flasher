@@ -206,8 +206,17 @@ public partial class MainWindow : Window
             backupHash == null || BackupConfirmed.IsChecked != true ? "等待人工确认原厂备份" :
             DeviceConfirmed.IsChecked != true ? "等待确认设备及分区布局" : null;
         OpenButton.IsEnabled = reason == null;
+        StandardUpgradeButton.IsEnabled = operation == null && FirmwareValid &&
+            Adapters.SelectedItem is AdapterReport current && UpgradePolicy.IsDirectAdapter(current.State, current.Addresses);
         GateStatus.Text = reason ?? "准备完成，可进入设备管理页";
         GateStatus.Foreground = reason == null ? Brushes.SeaGreen : Brushes.SlateGray;
+    }
+    private void StandardUpgrade_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateGate();
+        if (!StandardUpgradeButton.IsEnabled || firmwareFile == null || report == null) return;
+        var win = new UpgradeWindow(firmwareFile, report.Sha256) { Owner = this };
+        win.ShowDialog();
     }
     private async void OpenManagement_Click(object sender, RoutedEventArgs e)
     {

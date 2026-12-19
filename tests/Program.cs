@@ -53,5 +53,10 @@ try
     Check(!FirmwareCatalog.IsCandidate("sbe1v1k-chainloader.itb"), "exclude bootloader");
     Check(!FirmwareCatalog.IsCandidate("../askey_sbe1v1k-sysupgrade.bin"), "reject path-like filename");
     Check(!FirmwareCatalog.IsCandidate("other-board-sysupgrade.bin"), "exclude other board");
+    Check(UpgradePolicy.HasPersistentOpenWrtRoot("askey,sbe1v1k", "/dev/mmcblk0p28 /overlay f2fs rw 0 0\noverlayfs:/overlay / overlay rw 0 0"), "persistent OpenWrt gate");
+    Check(!UpgradePolicy.HasPersistentOpenWrtRoot("askey,sbe1v1k", "tmpfs / tmpfs rw 0 0"), "reject RAM root");
+    Check(!UpgradePolicy.HasPersistentOpenWrtRoot("other", "/dev/mmcblk0p28 /overlay f2fs rw 0 0\noverlayfs:/overlay / overlay rw 0 0"), "reject other device");
+    Check(UpgradePolicy.IsDirectAdapter("Up", "192.168.1.2"), "private link gate");
+    Check(!UpgradePolicy.IsDirectAdapter("Up", "10.0.0.2"), "reject different link");
 }
 finally { Directory.Delete(tmp, true); }
