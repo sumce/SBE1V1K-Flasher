@@ -1,0 +1,99 @@
+<Window x:Class="SBE1V1K.Flasher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SBE1V1K Flasher" Width="880" Height="820" MinWidth="680" MinHeight="600"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI, Microsoft YaHei" Background="#F3F5F9">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Background="White" BorderBrush="#DFE5ED" BorderThickness="0,0,0,1" Padding="24,17">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Background="#E8EEF7" Padding="9,5" CornerRadius="4" VerticalAlignment="Center">
+                    <TextBlock Text="V0.2 · 恢复安装助手" FontSize="12" Foreground="#43546D"/>
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="SBE1V1K Flasher" FontSize="24" FontWeight="SemiBold"/>
+                    <TextBlock Text="固件检查与安装准备" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,8">
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="连接网卡" Style="{StaticResource Section}"/>
+                        <DockPanel>
+                            <Button Content="刷新" DockPanel.Dock="Right" Click="Refresh_Click"/>
+                            <ComboBox x:Name="Adapters" DisplayMemberPath="Name" SelectionChanged="Adapters_SelectionChanged"/>
+                        </DockPanel>
+                        <TextBlock x:Name="AdapterInfo" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="请选择直连设备的有线网卡。"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="固件" Style="{StaticResource Section}"/>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button Content="在线固件" DockPanel.Dock="Right" Click="Catalog_Click"/>
+                            <Button Content="选择镜像" DockPanel.Dock="Right" Click="ChooseFirmware_Click"/>
+                            <TextBox x:Name="FirmwarePath" IsReadOnly="True" Text="未选择文件"/>
+                        </DockPanel>
+                        <TextBlock Text="预期 SHA-256（从可信发布页或校验清单取得）" Style="{StaticResource Hint}" Margin="0,2,0,5"/>
+                        <DockPanel>
+                            <Button Content="读取清单" DockPanel.Dock="Right" Click="Manifest_Click"/>
+                            <TextBox x:Name="ExpectedHash" MaxLength="64" TextChanged="ExpectedHash_TextChanged" FontFamily="Consolas" FontSize="12"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,12,0,0">
+                            <Button x:Name="VerifyButton" Content="检查固件" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="VerifyFirmware_Click"/>
+                            <TextBlock x:Name="FirmwareStatus" Text="尚未检查" VerticalAlignment="Center" Foreground="#617084"/>
+                        </DockPanel>
+                        <TextBlock x:Name="FirmwareDetails" Text="仅识别 SBE1V1K 的 sysupgrade 容器；不验证厂商签名。" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="原厂备份" Style="{StaticResource Section}"/>
+                        <DockPanel>
+                            <Button Content="选择已有备份" DockPanel.Dock="Right" Click="ChooseBackup_Click"/>
+                            <TextBox x:Name="BackupPath" IsReadOnly="True" Text="未选择备份文件"/>
+                        </DockPanel>
+                        <TextBlock x:Name="BackupStatus" Text="可计算已有备份的 SHA-256；不代表已确认备份内容完整。" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                        <CheckBox x:Name="BackupConfirmed" Content="我已确认备份完整，并且属于当前直连设备" Margin="0,12,0,0" Checked="Gate_Changed" Unchecked="Gate_Changed" IsEnabled="False"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="安装准备" Style="{StaticResource Section}"/>
+                        <CheckBox x:Name="DeviceConfirmed" Content="我已核对设备型号、分区布局以及官方安装说明" Checked="Gate_Changed" Unchecked="Gate_Changed" Margin="0,0,0,7"/>
+                        <TextBlock Text="支持交接至已经启动的恢复网页或 OpenWrt 管理页。本工具不安装引导环境、不自动写入分区。" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                        <ComboBox x:Name="ManagementMode" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="ManagementMode_Changed">
+                            <ComboBoxItem Content="已启动的 Web 恢复环境（192.168.255.1）"/>
+                            <ComboBoxItem Content="已启动的 OpenWrt（192.168.1.1）"/>
+                        </ComboBox>
+                        <DockPanel>
+                            <Button x:Name="OpenButton" Content="打开设备管理页" IsEnabled="False" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="OpenManagement_Click"/>
+                            <TextBlock x:Name="GateStatus" VerticalAlignment="Center" Text="等待固件和备份检查"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Padding="14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button Content="保存日志" DockPanel.Dock="Right" Click="SaveLog_Click"/>
+                            <TextBlock Text="运行日志" Style="{StaticResource Section}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBox x:Name="Logs" Height="128" Background="#172233" Foreground="#F0F4FA" BorderThickness="0" FontFamily="Consolas" FontSize="12" IsReadOnly="True" VerticalScrollBarVisibility="Auto" AcceptsReturn="True" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="White" BorderBrush="#DDE4EE" BorderThickness="0,1,0,0" Padding="24,12">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <ProgressBar x:Name="Progress" Height="5" Minimum="0" Maximum="100" Margin="0,0,0,6" Foreground="#2764D7"/>
+                    <TextBlock x:Name="Activity" Text="就绪" Style="{StaticResource Hint}"/>
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="CancelButton" Content="取消检查" IsEnabled="False" Click="Cancel_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
